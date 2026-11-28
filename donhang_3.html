@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Đơn Hàng - FlowerGift</title>
+    <link rel="stylesheet" href="style_3.css">
+    <script src="flowergift_shared.js"></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-flex">
+            <a href="trangchu_3.html" class="logo">FLOWERGIFT</a>
+            <nav aria-label="Điều hướng chính">
+                <a href="trangchu_3.html">Trang chủ</a>
+                <a href="danhsachtimkiem_3.html">Sản phẩm</a>
+                <a href="giohangvathanhtoan_3.html">Giỏ hàng</a>
+                <a href="donhang_3.html" class="active">Đơn hàng</a>
+                <a href="dangnhap_3.html">Đăng nhập</a>
+                <a href="dangky_3.html">Đăng ký</a>
+            </nav>
+        </div>
+    </header>
+    <main class="container">
+        <h2>LỊCH SỬ ĐƠN HÀNG CỦA BẠN</h2>
+        <table>
+            <thead>
+                <tr><th>Mã Đơn</th><th>Ngày</th><th>Chi tiết SP</th><th>Tổng tiền</th><th>Trạng thái</th><th style="color: #27ae60;">Ghi chú </th></tr>
+            </thead>
+            <tbody id="user-orders"></tbody>
+        </table>
+    </main>
+    <script>
+        function loadOrders() {
+            let user = JSON.parse(localStorage.getItem('loggedInUser'));
+            if(!user) {
+                document.getElementById('user-orders').innerHTML = '<tr><td colspan="6" style="text-align:center;">Vui lòng <a href="dangnhap_3.html">đăng nhập</a> để xem đơn hàng.</td></tr>';
+                return;
+            }
+            // ĐỌC TRỰC TIẾP TỪ KHO ADMIN
+            let allOrders = JSON.parse(localStorage.getItem('flowergift_admin_orders_v1')) || [];
+            let myOrders = allOrders.filter(o => o.taiKhoanDat === user.email || o.taiKhoanDat === user.username);
+            if(myOrders.length === 0) {
+                document.getElementById('user-orders').innerHTML = '<tr><td colspan="6" style="text-align:center;">Bạn chưa có đơn hàng nào.</td></tr>';
+                return;
+            }
+            let html = '';
+            myOrders.forEach(o => {
+                let color = o.status === 'Chờ xử lý' ? 'orange' : (o.status.includes('giao') ? 'blue' : 'green');
+                let itemsString = Array.isArray(o.items) ? o.items.map(i => `${i.name} (x${i.qty})`).join(', ') : o.items;
+                let totalString = typeof o.total === 'number' ? o.total.toLocaleString('vi-VN') + 'đ' : o.total;
+                html += `<tr>
+                    <td><strong>${o.id}</strong></td>
+                    <td>${o.date}</td>
+                    <td>${itemsString}</td>
+                    <td style="color:#e74c3c; font-weight:bold;">${totalString}</td>
+                    <td style="color:${color}; font-weight:bold;">${o.status}</td>
+                    <td style="color:#16a085; font-weight:bold;">${o.adminNote ? o.adminNote : '<em>Đang xử lý...</em>'}</td>
+                </tr>`;
+            });
+            document.getElementById('user-orders').innerHTML = html;
+        }
+        loadOrders();
+    </script>
+</body>
+</html>

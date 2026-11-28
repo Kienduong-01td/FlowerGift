@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Đăng nhập - FlowerGift Admin</title>
+    <link rel="stylesheet" href="style_3.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-flex">
+            <a class="admin-logo" href="admin_tongquan_3.html">FLOWERGIFT ADMIN</a>
+            <nav class="admin-nav">
+                <a href="admin_tongquan_3.html">Tổng quan</a>
+                <a href="admin_chitiethoa_3.html">GT Hoa</a>
+                <a href="admin_sanpham_3.html">Sản phẩm</a>
+                <a href="admin_donhang_3.html">Đơn hàng</a>
+                <a href="admin_yeucau_3.html">Yêu cầu thiết kế</a>
+                <a href="trangchu_3.html">Về trang khách</a>
+            </nav>
+        </div>
+    </header>
+    <main class="container">
+        <div class="admin-heading">
+            <span class="eyebrow">QUẢN TRỊ CỬA HÀNG</span>
+            <h1>Đăng nhập quản trị</h1>
+            <p class="muted">Giao diện đăng nhập đồng bộ với FlowerGift Admin.</p>
+        </div>
+        <div class="card" style="max-width:480px;margin:0 auto 60px">
+            <h2>Đăng nhập Admin</h2>
+            <form id="login">
+                <div class="form-group">
+                    <label for="username">Tên đăng nhập</label>
+                    <input id="username" autocomplete="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Mật khẩu</label>
+                    <input id="password" type="password" autocomplete="current-password" required>
+                </div>
+                <button class="btn btn-green" style="width:100%">Đăng nhập</button>
+            </form>
+            <p class="note" id="message">Đây là giao diện mẫu. Chưa có máy chủ xác thực tài khoản; không nhập mật khẩu thật.</p>
+        </div>
+    </main>
+    <script>
+        document.getElementById('login').onsubmit = e => {
+            e.preventDefault();
+            document.getElementById('message').textContent = 'Chưa cấu hình xác thực PHP/MySQL. Cần kết nối máy chủ trước khi có thể đăng nhập an toàn.';
+        };
+    </script>
+</body>
+</html>

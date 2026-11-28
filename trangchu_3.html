@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trang chủ - FlowerGift</title>
+    <link rel="stylesheet" href="style_3.css">
+</head>
+
+<body>
+
+    <div class="top-bar">
+        ✉️ Hotline/Liên hệ: tiemhoathuongyeu@gmai.com
+    </div>
+
+    <header class="site-header">
+        <div class="container header-flex">
+            <a href="trangchu_3.html" class="logo">FLOWERGIFT</a>
+            <nav>
+                <a href="trangchu_3.html" class="active">Trang chủ</a>
+                <a href="danhsachtimkiem_3.html">Sản phẩm</a>
+                <a href="giohangvathanhtoan_3.html">Giỏ hàng</a>
+                <a href="donhang_3.html">Đơn hàng</a>
+                <a href="dangnhap_3.html">Đăng nhập</a>
+                <a href="dangky_3.html">Đăng ký</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="banner">
+            <div class="banner-content">
+                <h1>Tiệm Hoa Yêu Thương</h1>
+                <p>FlowerGift mang đến những bó hoa và các loại hoa tươi đẹp, phù hợp cho sinh nhật, lễ kỷ niệm và những dịp đặc biệt.</p>
+                <a href="#sanPham" class="btn">Khám phá hoa ngay</a>
+            </div>
+            <img src="bohoahong.jpg" alt="Bó Hoa Hồng Đỏ Tình Yêu" onerror="this.src='https://via.placeholder.com/600x400?text=FlowerGift'">
+        </section>
+
+        <section id="sanPham">
+            <h2 class="section-title">Sản phẩm nổi bật</h2>
+            <p class="section-description">Khám phá 12 loại hoa tại FlowerGift.</p>
+
+            <div class="search-box">
+                <input type="search" id="timKiem" placeholder="Tìm kiếm tên hoa...">
+                <select id="danhMuc">
+                    <option value="">Tất cả danh mục</option>
+                    <option value="Bó hoa">Bó hoa</option>
+                    <option value="Hoa lẻ">Hoa lẻ</option>
+                </select>
+            </div>
+
+            <p id="soLuongSanPham"></p>
+            <div id="danhSachSanPham"></div>
+        </section>
+    </main>
+
+    <footer>
+        © 2026 FlowerGift - Cửa hàng hoa tươi
+    </footer>
+
+    <script>
+        "use strict";
+        
+        const PRODUCT_KEY = "flowergift_admin_products_v2";
+
+        const defaultProducts = [
+            { id: 1, name: "Bó Hoa Hồng Đỏ Tình Yêu", category: "Bó hoa", image: "bohoahong.jpg", price: 450000, stock: 100 },
+            { id: 2, name: "Bó Hoa Hướng Dương Rực Rỡ", category: "Bó hoa", image: "bohuongduong.jpg", price: 350000, stock: 100 },
+            { id: 3, name: "Bó Lan Hồ Điệp Sang Trọng", category: "Bó hoa", image: "bolanhodiep.jpg", price: 650000, stock: 100 },
+            { id: 4, name: "Hoa Cẩm Chướng", category: "Hoa lẻ", image: "camchuong1.jpg", price: 15000, stock: 100 },
+            { id: 5, name: "Hoa Cẩm Tú Cầu", category: "Hoa lẻ", image: "camtucau.jpg", price: 18000, stock: 100 },
+            { id: 6, name: "Hoa Cúc Mẫu Đơn", category: "Hoa lẻ", image: "cucmaudon.jpg", price: 20000, stock: 100 },
+            { id: 7, name: "Hoa Đồng Tiền", category: "Hoa lẻ", image: "hoadongtien.jpg", price: 12000, stock: 100 },
+            { id: 8, name: "Hoa Hồng Đỏ", category: "Hoa lẻ", image: "hoahong.jpg", price: 15000, stock: 100 },
+            { id: 9, name: "Hoa Ly Hồng", category: "Hoa lẻ", image: "hoaly.jpg", price: 22000, stock: 100 },
+            { id: 10, name: "Hoa Hướng Dương", category: "Hoa lẻ", image: "huongduong1.jpg", price: 16000, stock: 100 },
+            { id: 11, name: "Hoa Tulip Hồng", category: "Hoa lẻ", image: "tulip1.jpg", price: 25000, stock: 100 },
+            { id: 12, name: "Bó Hoa Tulip Hồng", category: "Bó hoa", image: "tulip2.jpg", price: 450000, stock: 100 }
+        ];
+
+        let products = [];
+
+        function initProducts() {
+            let saved = JSON.parse(localStorage.getItem(PRODUCT_KEY));
+            if (!saved || saved.length === 0) {
+                products = defaultProducts;
+                localStorage.setItem(PRODUCT_KEY, JSON.stringify(products));
+            } else {
+                products = saved;
+            }
+            hienThiSanPham();
+        }
+
+        function hienThiSanPham() {
+            const danhSach = document.getElementById("danhSachSanPham");
+            const tuKhoa = document.getElementById("timKiem").value.toLocaleLowerCase("vi").trim();
+            const danhMuc = document.getElementById("danhMuc").value;
+
+            const ketQua = products.filter(function(sp) {
+                const dungTen = sp.name.toLocaleLowerCase("vi").includes(tuKhoa);
+                const dungDanhMuc = danhMuc === "" || sp.category === danhMuc;
+                return dungTen && dungDanhMuc;
+            });
+
+            danhSach.innerHTML = "";
+
+            ketQua.forEach(function(sp) {
+                let stock = sp.stock !== undefined ? sp.stock : 100;
+                
+                danhSach.innerHTML += `
+                    <div class="product-card">
+                        <div class="stock-badge">Còn sẵn: ${stock}</div>
+                        <a href="chitiethoa_3.html?id=${sp.id}">
+                            <img src="${sp.image || sp.img}" onerror="this.src='https://via.placeholder.com/400x300?text=Hoa'" alt="${sp.name}" loading="lazy">
+                        </a>
+                        <div class="product-info">
+                            <p class="product-category">${sp.category}</p>
+                            <h3>${sp.name}</h3>
+                            <p class="price">${Number(sp.price).toLocaleString("vi-VN")}đ</p>
+                            <div class="product-actions">
+                                <a class="btn btn-outline" href="chitiethoa_3.html?id=${sp.id}">Chi tiết</a>
+                                <button class="btn" onclick="themVaoGio(${sp.id})">Thêm vào giỏ</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            document.getElementById("soLuongSanPham").textContent = ketQua.length + " sản phẩm";
+            if (ketQua.length === 0) {
+                danhSach.innerHTML = "<p>Không tìm thấy sản phẩm phù hợp.</p>";
+            }
+        }
+
+        function themVaoGio(id) {
+            const sp = products.find(p => String(p.id) === String(id));
+            if (!sp) return;
+            
+            let stock = sp.stock !== undefined ? sp.stock : 100;
+            if (stock <= 0) {
+                alert("Xin lỗi, sản phẩm này đã hết hàng!");
+                return;
+            }
+
+            let gioHang = JSON.parse(localStorage.getItem("cart") || "[]");
+            if (!Array.isArray(gioHang)) gioHang = [];
+
+            const daCo = gioHang.find(p => String(p.id) === String(id));
+            if (daCo) {
+                if (daCo.qty >= stock) {
+                    alert("Không đủ số lượng trong kho để thêm nữa!");
+                    return;
+                }
+                daCo.qty = (Number(daCo.qty) || 0) + 1;
+            } else {
+                gioHang.push({
+                    id: sp.id,
+                    name: sp.name,
+                    category: sp.category,
+                    image: sp.image || sp.img,
+                    price: sp.price,
+                    qty: 1
+                });
+            }
+
+            localStorage.setItem("cart", JSON.stringify(gioHang));
+            alert("Đã thêm sản phẩm vào giỏ hàng!");
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            initProducts();
+            document.getElementById("timKiem").addEventListener("input", hienThiSanPham);
+            document.getElementById("danhMuc").addEventListener("change", hienThiSanPham);
+        });
+    </script>
+</body>
+</html>

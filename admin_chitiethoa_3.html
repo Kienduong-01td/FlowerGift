@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Chi tiết hoa - FlowerGift Admin</title>
+    <link rel="stylesheet" href="style_3.css">
+</head>
+<body>
+<header class="site-header">
+    <div class="container header-flex">
+        <a class="admin-logo" href="admin_tongquan_3.html">FLOWERGIFT ADMIN</a>
+        <nav class="admin-nav">
+            <a href="admin_tongquan_3.html">Tổng quan</a>
+            <a href="admin_chitiethoa_3.html" class="active">GT Hoa</a>
+            <a href="admin_sanpham_3.html">Sản phẩm</a>
+            <a href="admin_donhang_3.html">Đơn hàng</a>
+            <a href="admin_yeucau_3.html">Yêu cầu thiết kế</a>
+            <a href="trangchu_3.html">Về trang khách</a>
+        </nav>
+    </div>
+</header>
+<main class="container">
+    <div class="admin-heading">
+        <span class="eyebrow">QUẢN TRỊ CỬA HÀNG</span>
+        <h1>Quản lý chi tiết hoa</h1>
+        <p class="muted">Đồng bộ trực tiếp với giao diện hiển thị của khách hàng.</p>
+    </div>
+    <div class="two-col">
+        <section class="card">
+            <h2>Thông tin chi tiết</h2>
+            <form id="form">
+                <div class="form-group">
+                    <label for="product">Chọn sản phẩm cần sửa</label>
+                    <select id="product" required></select>
+                </div>
+                
+                <!-- Khung đồng bộ hiển thị trước -->
+                <div id="flower-preview" style="display:none; background:#f4f7f5; padding:15px; border-radius:10px; margin-bottom:20px; align-items:center; gap:15px; border:1px solid #e2e9e4;">
+                    <img id="preview-img" src="" alt="Hoa" style="width:70px; height:70px; object-fit:cover; border-radius:8px; border:1px solid #ddd;">
+                    <div>
+                        <h4 id="preview-name" style="margin:0 0 5px 0; color:#205b3d; font-size:16px;"></h4>
+                        <p id="preview-price" style="margin:0; color:#cf514a; font-weight:bold; font-size:14px;"></p>
+                        <p id="preview-status" style="margin:4px 0 0 0; color:#777; font-size:13px;"></p>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Mô tả hoa (Hiển thị trang khách)</label>
+                    <textarea id="description" required placeholder="Đặc điểm, ý nghĩa của hoa..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="care">Hướng dẫn chăm sóc (Hiển thị trang khách)</label>
+                    <textarea id="care" placeholder="Cách bảo quản hoa tươi lâu..."></textarea>
+                </div>
+                <button class="btn btn-green" type="submit">Lưu chi tiết & Đồng bộ</button>
+            </form>
+        </section>
+        
+        <section class="card">
+            <h2>Danh sách đã có mô tả</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>MÃ</th>
+                            <th>TÊN HOA</th>
+                            <th>MÔ TẢ</th>
+                            <th>THAO TÁC</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody"></tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</main>
+
+<script>
+    const product = document.getElementById('product'),
+          description = document.getElementById('description'),
+          care = document.getElementById('care'),
+          tbody = document.getElementById('tbody'),
+          preview = document.getElementById('flower-preview'),
+          previewImg = document.getElementById('preview-img'),
+          previewName = document.getElementById('preview-name'),
+          previewPrice = document.getElementById('preview-price'),
+          previewStatus = document.getElementById('preview-status');
+
+    // Mật khẩu kết nối chính xác lấy từ file admin_tongquan_3_4.html
+    const PRODUCT_KEY = "flowergift_admin_products_v2";
+
+    // Hàm đọc thẳng vào kho sản phẩm V2
+    function getProducts() {
+        try {
+            return JSON.parse(localStorage.getItem(PRODUCT_KEY)) || [];
+        } catch(e) {
+            console.error("Lỗi đọc dữ liệu:", e);
+            return [];
+        }
+    }
+
+    // Hàm ghi thẳng vào kho sản phẩm V2
+    function saveProducts(data) {
+        localStorage.setItem(PRODUCT_KEY, JSON.stringify(data));
+    }
+
+    // Đổ danh sách vào ô chọn
+    function fill() {
+        const p = getProducts();
+        product.innerHTML = '';
+        
+        if (!p || p.length === 0) {
+            product.add(new Option('-- Kho trống! Hãy thêm hoa ở trang Sản phẩm --', ''));
+            return;
+        }
+
+        product.add(new Option('-- Nhấp vào đây để chọn hoa --', ''));
+        p.forEach(x => product.add(new Option(x.id + ' - ' + x.name, String(x.id))));
+    }
+
+    // Tự động load dữ liệu khi chọn hoa
+    function load() {
+        const id = product.value;
+        if (!id) {
+            description.value = ''; care.value = ''; preview.style.display = 'none';
+            return;
+        }
+        
+        const p = getProducts();
+        const sp = p.find(x => String(x.id) === String(id));
+
+        if (sp) {
+            preview.style.display = 'flex';
+            previewImg.src = sp.image || sp.img || 'placeholder.jpg';
+            previewName.textContent = sp.name || 'Sản phẩm không tên';
+            previewPrice.textContent = 'Giá: ' + (sp.price ? Number(sp.price).toLocaleString('vi-VN') + 'đ' : 'Liên hệ');
+            previewStatus.textContent = 'Tình trạng: ' + (sp.stock > 0 ? 'Còn hàng' : 'Hết hàng');
+            
+            description.value = sp.description || '';
+            care.value = sp.care || '';
+        } else {
+            preview.style.display = 'none';
+            description.value = '';
+            care.value = '';
+        }
+    }
+
+    product.onchange = load;
+
+    // Lưu thông tin
+    document.getElementById('form').onsubmit = e => {
+        e.preventDefault();
+        const id = product.value;
+        if (!id) {
+            alert("Vui lòng chọn một sản phẩm từ danh sách!");
+            return;
+        }
+        
+        const p = getProducts();
+        const spIndex = p.findIndex(x => String(x.id) === String(id));
+        
+        if (spIndex >= 0) {
+            p[spIndex].description = description.value.trim();
+            p[spIndex].care = care.value.trim();
+            saveProducts(p);
+            render();
+            alert('Đã lưu! Mô tả đã được đồng bộ trực tiếp vào sản phẩm gốc.');
+        } else {
+            alert('Lỗi: Không tìm thấy sản phẩm này trong kho!');
+        }
+    };
+
+    // Hiển thị danh sách hoa đã có mô tả
+    function render() {
+        tbody.innerHTML = '';
+        const p = getProducts();
+        const all = p.filter(x => x.description || x.care);
+        
+        if (!all.length) {
+            const tr = tbody.insertRow();
+            tr.innerHTML = `<td colspan="4" style="padding: 35px; text-align: center; color: #777;">Chưa có hoa nào được thêm mô tả.</td>`;
+            return;
+        }
+        
+        all.forEach(x => {
+            const tr = tbody.insertRow();
+            tr.innerHTML = `
+                <td>${x.id}</td>
+                <td style="font-weight:bold; color:#205b3d;">${x.name || 'Không tên'}</td>
+                <td style="max-width:260px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${x.description}">
+                    ${x.description || ''}
+                </td>
+                <td style="white-space:nowrap;">
+                    <button class="btn btn-blue small btn-edit">Sửa</button>
+                    <button class="btn btn-red small btn-del" style="margin-left:5px;">Xóa</button>
+                </td>
+            `;
+            
+            tr.querySelector('.btn-edit').onclick = () => {
+                product.value = String(x.id);
+                load();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            };
+            
+            tr.querySelector('.btn-del').onclick = () => {
+                if (confirm('Xóa thông tin mô tả của hoa này?')) {
+                    const spIndex = p.findIndex(y => String(y.id) === String(x.id));
+                    if (spIndex >= 0) {
+                        p[spIndex].description = ''; 
+                        p[spIndex].care = '';
+                        saveProducts(p);
+                    }
+                    render();
+                    if (String(product.value) === String(x.id)) {
+                        product.value = ''; load();
+                    }
+                }
+            };
+        });
+    }
+
+    fill();
+    render();
+    
+    // Tự động cập nhật nếu có thay đổi từ tab khác
+    window.addEventListener("storage", () => {
+        fill();
+        render();
+    });
+</script>
+</body>
+</html>

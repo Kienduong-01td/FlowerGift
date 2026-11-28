@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thêm sản phẩm - FlowerGift Admin</title>
+    <link rel="stylesheet" href="style_3.css">
+</head>
+<body>
+<header class="site-header">
+    <div class="container header-flex">
+        <a href="admin_tongquan_3.html" class="admin-logo">FLOWERGIFT ADMIN</a>
+        <nav class="admin-nav">
+                <a href="admin_tongquan_3.html">Tổng quan</a>
+                <a href="admin_chitiethoa_3.html">GT Hoa</a>
+                <a href="admin_sanpham_3.html">Sản phẩm</a>
+                <a href="admin_donhang_3.html">Đơn hàng</a>
+                <a href="admin_yeucau_3.html">Yêu cầu thiết kế</a>
+                <a href="trangchu_3.html">Về trang khách</a>
+        </nav>
+    </div>
+</header>
+<main class="container">
+    <div class="page-heading">
+        <span class="eyebrow">QUẢN TRỊ CỬA HÀNG</span>
+        <h1>Thêm Sản Phẩm Mới</h1>
+        <p style="color: #777;">Thêm hoa mới vào hệ thống (Quản lý số lượng tồn kho ở trang Tổng quan).</p>
+    </div>
+    <div class="admin-layout">
+        <section class="form-card">
+            <h2>Nhập thông tin hoa</h2>
+            <form id="productForm">
+                <div class="form-group">
+                    <label>Mã sản phẩm (ID)</label>
+                    <input id="productId" type="number" min="1" placeholder="VD: 13" required>
+                </div>
+                <div class="form-group">
+                    <label>Tên sản phẩm</label>
+                    <input id="productName" type="text" placeholder="Tên hoa chính xác" required>
+                </div>
+                <div class="form-group">
+                    <label>Danh mục</label>
+                    <select id="productCategory">
+                        <option value="Bó hoa">Bó hoa</option>
+                        <option value="Hoa lẻ">Hoa lẻ</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Giá bán (VNĐ)</label>
+                    <input id="productPrice" type="number" min="0" step="1000" required>
+                </div>
+                <div class="form-group">
+                    <label>Hình ảnh có sẵn</label>
+                    <select id="productImage" required>
+                        <option value="bohoahong.jpg">bohoahong.jpg</option>
+                        <option value="bohuongduong.jpg">bohuongduong.jpg</option>
+                        <option value="bolanhodiep.jpg">bolanhodiep.jpg</option>
+                        <option value="camchuong1.jpg">camchuong1.jpg</option>
+                        <option value="camtucau.jpg">camtucau.jpg</option>
+                        <option value="cucmaudon.jpg">cucmaudon.jpg</option>
+                        <option value="hoadongtien.jpg">hoadongtien.jpg</option>
+                        <option value="hoahong.jpg">hoahong.jpg</option>
+                        <option value="hoaly.jpg">hoaly.jpg</option>
+                        <option value="huongduong1.jpg">huongduong1.jpg</option>
+                        <option value="tulip1.jpg">tulip1.jpg</option>
+                        <option value="tulip2.jpg">tulip2.jpg</option>
+                    </select>
+                    <img id="imagePreview" class="preview" alt="Xem trước">
+                </div>
+                
+                <div class="form-buttons">
+                    <button type="submit" class="btn btn-green">Thêm sản phẩm</button>
+                    <button type="reset" class="btn btn-gray" onclick="document.getElementById('imagePreview').style.display='none'">Làm mới</button>
+                </div>
+            </form>
+        </section>
+    </div>
+</main>
+<script>
+    const STORAGE_KEY = "flowergift_admin_products_v2";
+    document.getElementById("productImage").addEventListener("input", function() {
+        const preview = document.getElementById("imagePreview");
+        if (this.value) { preview.src = this.value; preview.style.display = "block"; } 
+        else { preview.style.display = "none"; }
+    });
+    document.getElementById("productForm").addEventListener("submit", function(e) {
+        e.preventDefault();
+        
+        const id = Number(document.getElementById("productId").value);
+        const name = document.getElementById("productName").value.trim();
+        const category = document.getElementById("productCategory").value;
+        const price = Number(document.getElementById("productPrice").value);
+        const image = document.getElementById("productImage").value.trim();
+        let products = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+        if (products.some(p => p.id === id)) {
+            alert("Mã sản phẩm đã tồn tại. Vui lòng chọn mã khác!");
+            return;
+        }
+        products.push({ id, name, category, image, price, stock: 100 }); // Mặc định 100 hoa
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+        alert("Thêm sản phẩm thành công! Bạn có thể quản lý tồn kho tại trang Tổng quan.");
+        this.reset();
+        document.getElementById("imagePreview").style.display = "none";
+    });
+</script>
+</body>
+</html>

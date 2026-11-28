@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tổng quan - FlowerGift Admin</title>
+    <link rel="stylesheet" href="style_3.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-flex">
+            <a href="admin_tongquan_3.html" class="admin-logo">FLOWERGIFT ADMIN</a>
+            <nav class="admin-nav">
+                <a href="admin_tongquan_3.html">Tổng quan</a>
+                <a href="admin_chitiethoa_3.html">GT Hoa</a>
+                <a href="admin_sanpham_3.html">Sản phẩm</a>
+                <a href="admin_donhang_3.html">Đơn hàng</a>
+                <a href="admin_yeucau_3.html">Yêu cầu thiết kế</a>
+                <a href="trangchu_3.html">Về trang khách</a>
+            </nav>
+        </div>
+    </header>
+    <main class="container">
+        <div class="page-heading">
+            <span class="eyebrow">QUẢN TRỊ CỬA HÀNG</span>
+            <h1>Tổng quan FlowerGift</h1>
+            <p class="muted">Theo dõi sản phẩm, tồn kho, khách hàng và đơn hàng trong hệ thống quản trị.</p>
+        </div>
+        <section class="stats-grid">
+            <div class="stat-card"><p>Tổng sản phẩm</p><h2 id="totalProducts">0</h2></div>
+            <div class="stat-card"><p>Tổng đơn hàng</p><h2 id="totalOrders">0</h2></div>
+            <div class="stat-card"><p>Đơn chờ xử lý</p><h2 id="pendingOrders">0</h2></div>
+            <div class="stat-card"><p>Doanh thu đơn hoàn thành</p><h2 id="totalRevenue">0đ</h2></div>
+            <div class="stat-card"><p>Tổng khách hàng</p><h2 id="totalUsers">0</h2></div>
+        </section>
+        <section class="card">
+            <div class="section-heading">
+                <h2>Quản lý tài khoản khách hàng</h2>
+            </div>
+            <p class="muted">Danh sách người dùng đã đăng ký tài khoản trên hệ thống.</p>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>HỌ VÀ TÊN</th>
+                            <th>SỐ ĐIỆN THOẠI</th>
+                            <th>EMAIL</th>
+                            <th>NGÀY SINH</th>
+                            <th>THAO TÁC</th>
+                        </tr>
+                    </thead>
+                    <tbody id="userTable"></tbody>
+                </table>
+            </div>
+        </section>
+        <section class="card">
+            <div class="section-heading">
+                <h2>Quản lý kho & sản phẩm hiển thị</h2>
+                <a href="admin_sanpham_3.html" class="btn btn-green">Quản lý sản phẩm</a>
+            </div>
+            <p class="muted">Danh sách sản phẩm được đọc từ dữ liệu quản lý kho của FlowerGift. Bạn có thể sửa trực tiếp số lượng ở cột Còn Lại hoặc Xóa sản phẩm.</p>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ẢNH</th>
+                            <th>MÃ</th>
+                            <th>TÊN SẢN PHẨM</th>
+                            <th>DANH MỤC</th>
+                            <th>GIÁ</th>
+                            <th>KHO GỐC</th>
+                            <th>CÒN LẠI</th>
+                            <th>THAO TÁC</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productTable"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+    <footer>© 2026 FlowerGift Admin</footer>
+    <script>
+        "use strict";
+        const PRODUCT_KEY = "flowergift_admin_products_v2";
+        const ORDER_KEY = "flowergift_admin_orders_v1";
+        const USER_KEY = "users";
+        function readArray(key) {
+            try { return JSON.parse(localStorage.getItem(key)) || []; } catch { return []; }
+        }
+        function saveArray(key, data) { localStorage.setItem(key, JSON.stringify(data)); }
+        function money(value) { return Number(value || 0).toLocaleString("vi-VN") + "đ"; }
+        function createCell(row, value, className = "") {
+            const cell = row.insertCell();
+            cell.textContent = String(value ?? "");
+            cell.className = className;
+            return cell;
+        }
+        function renderStats() {
+            const products = readArray(PRODUCT_KEY);
+            const orders = readArray(ORDER_KEY);
+            const users = readArray(USER_KEY);
+            
+            document.getElementById("totalProducts").textContent = products.length;
+            document.getElementById("totalOrders").textContent = orders.length;
+            document.getElementById("totalUsers").textContent = users.length;
+            document.getElementById("pendingOrders").textContent = orders.filter(o => o.status === "Chờ xử lý").length;
+            
+            const revenue = orders.filter(o => o.status === "Hoàn thành").reduce((sum, o) => sum + Number(typeof o.total === "string" ? o.total.replace(/\D/g, "") : (o.total || 0)), 0);
+            document.getElementById("totalRevenue").textContent = money(revenue);
+        }
+        function renderUsers() {
+            const users = readArray(USER_KEY);
+            const tbody = document.getElementById("userTable");
+            tbody.innerHTML = "";
+            if (!users.length) {
+                const row = tbody.insertRow();
+                const cell = row.insertCell();
+                cell.colSpan = 5;
+                cell.className = "empty";
+                cell.textContent = "Chưa có khách hàng nào đăng ký hệ thống.";
+                return;
+            }
+            users.forEach((user, index) => {
+                const row = tbody.insertRow();
+                createCell(row, user.name);
+                createCell(row, user.phone);
+                createCell(row, user.email);
+                createCell(row, user.dob || "Không có");
+                const actionCell = row.insertCell();
+                const btnDelete = document.createElement("button");
+                btnDelete.className = "btn btn-red small";
+                btnDelete.textContent = "Xóa";
+                btnDelete.onclick = function() {
+                    if(confirm(`Bạn có chắc chắn muốn xóa tài khoản của ${user.name}?`)) {
+                        users.splice(index, 1);
+                        saveArray(USER_KEY, users);
+                        renderAll();
+                    }
+                };
+                actionCell.appendChild(btnDelete);
+            });
+        }
+        function renderProducts() {
+            const products = readArray(PRODUCT_KEY);
+            const tbody = document.getElementById("productTable");
+            tbody.innerHTML = "";
+            if (!products.length) return;
+            products.forEach((product, index) => {
+                const row = tbody.insertRow();
+                const imageCell = row.insertCell();
+                if (product.image || product.img) {
+                    const img = document.createElement("img");
+                    img.className = "product-image";
+                    img.src = product.image || product.img;
+                    imageCell.appendChild(img);
+                } else { imageCell.textContent = "Chưa có ảnh"; }
+                createCell(row, product.id);
+                createCell(row, product.name, "product-name");
+                createCell(row, product.category);
+                createCell(row, money(product.price), "price");
+                
+                const originalStock = Number(product.originalStock ?? product.stock ?? 100);
+                createCell(row, originalStock);
+                const stockCell = row.insertCell();
+                const stockInput = document.createElement("input");
+                stockInput.type = "number";
+                stockInput.className = "stock-input";
+                stockInput.value = Number(product.stock !== undefined ? product.stock : 100);
+                stockInput.onchange = function() {
+                    product.stock = Number(this.value);
+                    saveArray(PRODUCT_KEY, products);
+                    renderStats();
+                };
+                stockCell.appendChild(stockInput);
+                const actionCell = row.insertCell();
+                const btnGroup = document.createElement("div");
+                btnGroup.className = "flex-btns";
+                const btnEdit = document.createElement("a");
+                btnEdit.href = "admin_sanpham_3.html";
+                btnEdit.className = "btn btn-green small";
+                btnEdit.textContent = "Quản lý";
+                const btnDelete = document.createElement("button");
+                btnDelete.className = "btn btn-red small";
+                btnDelete.textContent = "Xóa";
+                btnDelete.onclick = function() {
+                    if (confirm(`Bạn có chắc chắn muốn xóa sản phẩm: ${product.name}?`)) {
+                        products.splice(index, 1);
+                        saveArray(PRODUCT_KEY, products);
+                        renderAll();
+                    }
+                };
+                btnGroup.appendChild(btnEdit);
+                btnGroup.appendChild(btnDelete);
+                actionCell.appendChild(btnGroup);
+            });
+        }
+        function renderAll() { 
+            renderStats(); 
+            renderUsers(); 
+            renderProducts(); 
+        }
+        
+        renderAll();
+        window.addEventListener("storage", renderAll);
+    </script>
+</body>
+</html>

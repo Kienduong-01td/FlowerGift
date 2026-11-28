@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Giỏ Hàng & Thanh Toán - FlowerGift</title>
+    <link rel="stylesheet" href="style_3.css">
+    <style>
+        .cart-layout { display: grid; grid-template-columns: 2.2fr 1fr; gap: 30px; align-items: start; }
+        .qty-btn { background: #f1f2f6; border: none; padding: 4px 10px; cursor: pointer; border-radius: 4px; font-weight: bold; }
+        .notice-banner { background: #fff3cd; color: #856404; padding: 12px; border-radius: 6px; border: 1px solid #ffeeba; margin-bottom: 25px; font-weight: 600; text-align: center; font-size: 14px; }
+        .ship-banner { background: #e8f8f5; color: #16a085; padding: 12px; border-radius: 6px; border: 1px solid #1abc9c; margin-bottom: 25px; font-weight: 600; text-align: center; font-size: 14px; }
+        .custom-design-box { background: #f8f9fa; padding: 15px; border-radius: 8px; border: 1px dashed #27ae60; margin-bottom: 20px; display: none; }
+        .checkbox-container { display: flex; align-items: center; gap: 8px; margin-bottom: 15px; cursor: pointer; font-weight: bold; color: #27ae60; font-size: 14px; }
+        .checkbox-container input { width: 18px; height: 18px; margin: 0; cursor: pointer; }
+        #wrap-service-box { background: #e8f8f5; border: 1px solid #1abc9c; padding: 15px; border-radius: 6px; margin-bottom: 20px; display: none; }
+        @media (max-width: 900px) { .cart-layout { grid-template-columns: 1fr; } }
+        /* Style cho form thanh toán */
+        .checkout-form { background: #fff; padding: 25px; border-radius: 8px; border: 1px solid #eaeaea; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .checkout-form h3 { margin-top: 0; color: #2c3e50; margin-bottom: 20px; font-size: 18px; }
+        .checkout-form label { display: block; font-weight: 600; margin-bottom: 8px; font-size: 14px; color: #333; }
+        .checkout-form input[type="text"], .checkout-form textarea, .checkout-form select { width: 100%; padding: 10px; margin-bottom: 15px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; font-family: inherit; }
+    </style>
+    <script src="flowergift_shared.js"></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-flex">
+            <a href="trangchu_3.html" class="logo">FLOWERGIFT</a>
+            <nav aria-label="Điều hướng chính">
+                <a href="trangchu_3.html">Trang chủ</a>
+                <a href="danhsachtimkiem_3.html">Sản phẩm</a>
+                <a href="giohangvathanhtoan_3.html" class="active">Giỏ hàng</a>
+                <a href="donhang_3.html">Đơn hàng</a>
+                <a href="dangnhap_3.html">Đăng nhập</a>
+                <a href="dangky_3.html">Đăng ký</a>
+            </nav>
+        </div>
+    </header>
+    <main class="container margin-top">
+        <h2 class="section-title">GIỎ HÀNG & THANH TOÁN</h2>
+        
+        <div class="notice-banner">
+📌 LƯU Ý: Hỗ trợ giảm ngay 20% khi mua từ 4 bó hoa HOẶC từ 80 bông hoa lẻ (cộng dồn các loại)! Giảm thêm 10% cho dịp Sinh nhật & Ngày lễ.
+        </div>
+        <div class="ship-banner">
+            🛵 CHÍNH SÁCH SHIP: Chỉ nhận giao hoa trong 5-8km, và nhận đặt ship bán kính 30km.
+        </div>
+        <div class="cart-layout">
+            <div class="cart-table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="font-size:14px;">Sản phẩm</th>
+                            <th style="font-size:14px;">Đơn giá</th>
+                            <th style="text-align:center; font-size:14px;">Số lượng</th>
+                            <th style="font-size:14px;">Thành tiền</th>
+                            <th style="font-size:14px;">Xóa</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cart-body"></tbody>
+                </table>
+                <div style="background: #fff; padding: 20px; border-radius: 8px; border: 1px solid #eaeaea; font-size: 15px; margin-top: 20px;">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                        <span>Tạm tính:</span> <strong id="cart-subtotal">0đ</strong>
+                    </div>
+                    <div id="ship-fee-row" style="display:flex; justify-content:space-between; margin-bottom:10px; color:#f39c12; display:none;">
+                        <span>Phí giao nhanh:</span> <strong id="cart-ship-fee">+0đ</strong>
+                    </div>
+                    <div id="wrap-fee-row" style="display:flex; justify-content:space-between; margin-bottom:10px; color:#8e44ad; display:none;">
+                        <span>Phí gói hoa:</span> <strong id="cart-wrap-fee">+0đ</strong>
+                    </div>
+                    <div id="discount-row" style="display:flex; justify-content:space-between; margin-bottom:10px; color:#e74c3c; display:none;">
+                        <span>Giảm giá (Sự kiện / Combo):</span> <strong id="cart-discount">-0đ</strong>
+                    </div>
+                    <hr style="border:0; border-top:1px solid #eee; margin: 15px 0;">
+                    <div style="display:flex; justify-content:space-between; font-size:20px; color:#27ae60; font-weight:bold;">
+                        <span>TỔNG THANH TOÁN:</span> <span id="cart-total">0đ</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="checkout-form">
+                <h3>THÔNG TIN ĐẶT HÀNG</h3>
+                
+                <label>Họ tên người nhận:</label>
+                <input type="text" id="ship-name" placeholder="Nhập họ và tên...">
+                
+                <label>Số điện thoại:</label>
+                <input type="text" id="ship-phone" placeholder="Nhập số điện thoại...">
+                
+                <label>Địa chỉ nhận hàng (Bắt buộc):</label>
+                <textarea id="ship-address" rows="2" placeholder="Số nhà, đường, xã/phường..."></textarea>
+                
+                <label>Ghi chú cắm trên hoa (Thiệp/Banner):</label>
+                <textarea id="card-note" rows="2" placeholder="VD: Chúc mừng sinh nhật mẹ yêu..."></textarea>
+                <label>Phương thức giao hàng:</label>
+                <select id="ship-option" onchange="tinhTien()">
+                    <option value="TrongNgay">Giao trong ngày (Miễn phí)</option>
+                    <option value="GiaoNhanh">Giao nhanh 3 tiếng (+5.000đ)</option>
+                    <option value="DatBo">Hoa đặt bó (Shop tự sắp xếp lịch)</option>
+                </select>
+                <label>Mục đích mua hoa:</label>
+                <select id="order-occasion" onchange="toggleOccasion(); tinhTien()">
+                    <option value="SinhNhat">Tặng Sinh Nhật (Giảm 10%)</option>
+                    <option value="NgayLe">Dịp Lễ (Valentine, 8/3...) (Giảm 10%)</option>
+                    <option value="BinhThuong">Tặng bình thường (Không giảm giá)</option>
+                    <option value="Khac">Mục đích khác...</option>
+                </select>
+                <input type="text" id="other-occasion" style="display:none;" placeholder="Nhập mục đích mua hoa của bạn...">
+                <div id="wrap-service-box">
+                    <label style="color: #16a085; margin-bottom: 10px;">✨ Tùy chọn Gói Hoa (Dành cho Hoa Lẻ):</label>
+                    <select id="wrap-option" onchange="tinhTien()" style="border-color: #1abc9c;">
+                        <option value="0">Không gói (Để nguyên cành)</option>
+                        <option value="100000">Gói đơn giản (+100.000đ)</option>
+                        <option value="250000">Gói bó lớn hoặc cầu kỳ (+250.000đ)</option>
+                    </select>
+                </div>
+                <label class="checkbox-container">
+                    <input type="checkbox" id="check-design" onchange="toggleDesignBox()">
+                    Tùy chọn: Thiết kế theo yêu cầu / Có ảnh mẫu
+                </label>
+                <div id="design-box" class="custom-design-box">
+                    <label>Mô tả yêu cầu:</label>
+                    <textarea id="design-desc" rows="3" placeholder="Gói giấy màu hồng, thêm ruy băng..."></textarea>
+                    <label>Tải ảnh mẫu (Không bắt buộc):</label>
+                    <input type="file" id="design-img" accept="image/*" style="margin-bottom:0;">
+                </div>
+                <button class="btn" style="width: 100%; font-size: 16px; padding: 14px; margin-top:10px; cursor:pointer;" onclick="tienHanhThanhToan()">XÁC NHẬN ĐẶT HÀNG</button>
+            </div>
+        </div>
+    </main>
+    <script>
+        let finalTotal = 0;
+        function toggleOccasion() {
+            let val = document.getElementById('order-occasion').value;
+            document.getElementById('other-occasion').style.display = (val === 'Khac') ? 'block' : 'none';
+        }
+        function toggleDesignBox() {
+            document.getElementById('design-box').style.display = document.getElementById('check-design').checked ? 'block' : 'none';
+        }
+        function tinhTien() {
+            let cart = FlowerGift.getCart();
+            let tbody = document.getElementById('cart-body');
+            let subtotal = 0, discount = 0, wrapFee = 0, shipFee = 0;
+            
+            let totalQtyBo = 0, totalQtyLe = 0;
+            let subtotalBo = 0, subtotalLe = 0;
+            
+            if(cart.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 30px;">Giỏ hàng trống.</td></tr>';
+                document.getElementById('cart-total').innerText = '0đ';
+                ['discount-row', 'wrap-fee-row', 'ship-fee-row', 'wrap-service-box'].forEach(id => document.getElementById(id).style.display = 'none');
+                return;
+            }
+            let html = '';
+            cart.forEach((item, index) => {
+                let rawPrice = item.price;
+                if (typeof rawPrice === 'string') rawPrice = parseInt(rawPrice.replace(/\D/g, '')) || 0;
+                let thanhTien = rawPrice * item.qty;
+                subtotal += thanhTien; 
+                
+                let nameLower = (item.name || '').toLowerCase();
+                let catLower = (item.category || '').toLowerCase();
+                let isBo = catLower.includes('bó') || nameLower.includes('bó');
+                let isLe = catLower.includes('cành') || catLower.includes('lẻ') || nameLower.includes('bông');
+                if (isBo || (!isBo && !isLe && rawPrice > 100000)) { 
+                    totalQtyBo += item.qty; 
+                    subtotalBo += thanhTien;
+                } else { 
+                    totalQtyLe += item.qty; 
+                    subtotalLe += thanhTien;
+                }
+                html += `<tr>
+                    <td>
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <img src="${item.img || item.image || 'https://via.placeholder.com/45'}" width="45" height="45" style="object-fit:cover; border-radius:4px;">
+                            <span style="font-weight:600; font-size: 14px;">${item.name || 'Sản phẩm'}</span>
+                        </div>
+                    </td>
+                    <td style="color:#e74c3c; font-size: 14px;">${item.priceStr || (rawPrice.toLocaleString('vi-VN') + 'đ')}</td>
+                    <td style="text-align:center;">
+                        <button class="qty-btn" onclick="doiSoLuong(${index}, -1)">-</button>
+                        <span style="margin: 0 8px; font-size:14px;">${item.qty}</span>
+                        <button class="qty-btn" onclick="doiSoLuong(${index}, 1)">+</button>
+                    </td>
+                    <td style="font-weight:bold; font-size: 14px;">${thanhTien.toLocaleString('vi-VN')}đ</td>
+                    <td><button onclick="xoaItem(${index})" class="btn-danger" style="border:none; padding:5px 10px; background:#e74c3c; color:#fff; border-radius:4px; cursor:pointer;">Xóa</button></td>
+                </tr>`;
+            });
+            tbody.innerHTML = html;
+            let wrapBox = document.getElementById('wrap-service-box');
+            if (totalQtyLe >= 10) {
+                wrapBox.style.display = 'block';
+                wrapFee = parseInt(document.getElementById('wrap-option').value) || 0;
+            } else {
+                wrapBox.style.display = 'none';
+                document.getElementById('wrap-option').value = "0";
+                wrapFee = 0;
+            }
+            let shipOpt = document.getElementById('ship-option').value;
+            if (shipOpt === 'GiaoNhanh') shipFee = 5000;
+            let occasion = document.getElementById('order-occasion').value;
+            if (occasion === 'SinhNhat' || occasion === 'NgayLe') { discount += subtotal * 0.10; }
+            
+            if (totalQtyBo >= 4) discount += subtotalBo * 0.20; 
+            if (totalQtyLe >= 80) discount += subtotalLe * 0.20; 
+            finalTotal = Math.max(0, subtotal + wrapFee + shipFee - discount);
+            
+            document.getElementById('cart-subtotal').innerText = subtotal.toLocaleString('vi-VN') + 'đ';
+            
+            let wrapRow = document.getElementById('wrap-fee-row');
+            if (wrapFee > 0) { wrapRow.style.display = 'flex'; document.getElementById('cart-wrap-fee').innerText = '+' + wrapFee.toLocaleString('vi-VN') + 'đ'; } 
+            else { wrapRow.style.display = 'none'; }
+            let shipRow = document.getElementById('ship-fee-row');
+            if (shipFee > 0) { shipRow.style.display = 'flex'; document.getElementById('cart-ship-fee').innerText = '+' + shipFee.toLocaleString('vi-VN') + 'đ'; } 
+            else { shipRow.style.display = 'none'; }
+            let discountRow = document.getElementById('discount-row');
+            if (discount > 0) { discountRow.style.display = 'flex'; document.getElementById('cart-discount').innerText = '-' + discount.toLocaleString('vi-VN') + 'đ'; } 
+            else { discountRow.style.display = 'none'; }
+            
+            document.getElementById('cart-total').innerText = finalTotal.toLocaleString('vi-VN') + 'đ';
+        }
+        function doiSoLuong(index, change) {
+            let cart = FlowerGift.getCart();
+            cart[index].qty = Math.max(1, cart[index].qty + change);
+            FlowerGift.saveCart(cart); 
+            tinhTien();
+        }
+        function xoaItem(index) {
+            let cart = FlowerGift.getCart();
+            cart.splice(index, 1); 
+            FlowerGift.saveCart(cart); 
+            tinhTien();
+        }
+        function tienHanhThanhToan() {
+            let cart = FlowerGift.getCart();
+            if(cart.length === 0) { 
+                alert('Giỏ hàng của bạn đang trống! Vui lòng thêm sản phẩm.'); 
+                return; 
+            }
+            let user = JSON.parse(localStorage.getItem('loggedInUser'));
+            if(!user) { 
+                alert('Vui lòng đăng nhập trước khi đặt hàng!'); 
+                window.location.href = 'dangnhap_3.html'; 
+                return; 
+            }
+            let name = document.getElementById('ship-name').value.trim();
+            let phone = document.getElementById('ship-phone').value.trim();
+            let address = document.getElementById('ship-address').value.trim();
+            if(!name || !phone || !address) { alert('Vui lòng điền đủ thông tin giao hàng!'); return; }
+            // PHÂN NHÁNH: KIỂM TRA XEM KHÁCH CÓ YÊU CẦU THIẾT KẾ KHÔNG?
+            let isDesignRequested = document.getElementById('check-design').checked;
+            
+            if (isDesignRequested) {
+                // LƯU VÀO KHO YÊU CẦU THIẾT KẾ CỦA ADMIN (flowergift_admin_requests_v1)
+                let designDesc = document.getElementById('design-desc').value.trim();
+                let hasImg = document.getElementById('design-img').files.length > 0 ? "[Có đính kèm ảnh]" : "";
+                
+                let baseItems = cart.map(i => `${i.name || 'Sản phẩm'} (x${i.qty})`).join(', ');
+                let fullDescription = `Đơn gốc: ${baseItems}. Yêu cầu thiết kế: ${designDesc} ${hasImg}`;
+                let requests = JSON.parse(localStorage.getItem('flowergift_admin_requests_v1')) || [];
+                let newRequest = {
+                    id: Date.now(), 
+                    customer: name, 
+                    phone: phone, 
+                    description: fullDescription, 
+                    status: "Chờ duyệt", 
+                    date: new Date().toLocaleString("vi-VN")
+                };
+                requests.push(newRequest);
+                localStorage.setItem('flowergift_admin_requests_v1', JSON.stringify(requests));
+                
+                FlowerGift.saveCart([]);
+                localStorage.removeItem('flowergift_cart');
+                alert('Yêu cầu thiết kế của bạn đã được gửi thành công! Cửa hàng sẽ duyệt và phản hồi lại.');
+                window.location.href = 'donhang_3.html'; // Chuyển về trang đơn hàng
+                return;
+            }
+            // NẾU KHÔNG CÓ THIẾT KẾ -> LƯU VÀO ĐƠN HÀNG BÌNH THƯỜNG
+            let occasionVal = document.getElementById('order-occasion').value;
+            let occasionText = document.getElementById('order-occasion').options[document.getElementById('order-occasion').selectedIndex].text;
+            if (occasionVal === 'Khac') {
+                let other = document.getElementById('other-occasion').value.trim();
+                occasionText = other ? `Khác: ${other}` : 'Khác';
+            }
+            let cardNote = document.getElementById('card-note').value.trim();
+            let shipOpt = document.getElementById('ship-option').value;
+            let itemsString = cart.map(i => `${i.name || 'Sản phẩm'} (x${i.qty})`).join(', ');
+            let wrapNote = "";
+            let wrapSelect = document.getElementById('wrap-option');
+            if (wrapSelect && wrapSelect.value !== "0" && document.getElementById('wrap-service-box').style.display === 'block') {
+                wrapNote = ` [Phí Gói Hoa: ${wrapSelect.options[wrapSelect.selectedIndex].text}]`;
+            }
+            let orders = JSON.parse(localStorage.getItem('flowergift_admin_orders_v1')) || [];
+            let newOrder = {
+                id: 'DH' + Math.floor(Math.random() * 100000),
+                date: new Date().toLocaleDateString('vi-VN'),
+                taiKhoanDat: user.email || user.username || 'Khách', 
+                nguoiNhan: name, sdtNhan: phone, diaChi: address,
+                items: itemsString + ` [Dịp: ${occasionText}]` + (cardNote ? ` [Thiệp: ${cardNote}]` : '') + wrapNote,
+                shipOption: shipOpt,
+                total: finalTotal,
+                status: 'Chờ Duyệt',
+                deliveryTime: 'Đang xử lý'
+            };
+            orders.unshift(newOrder); 
+            localStorage.setItem('flowergift_admin_orders_v1', JSON.stringify(orders));
+            FlowerGift.saveCart([]);
+            localStorage.removeItem('flowergift_cart');
+            alert('Đặt hàng thành công! Mã đơn: ' + newOrder.id);
+            window.location.href = 'donhang_3.html';
+        }
+        tinhTien();
+        window.addEventListener('storage', function(event) {
+            if (event.key === 'cart' || event.key === 'flowergift_cart') tinhTien();
+        });
+        window.addEventListener('flowergift:cart-updated', tinhTien);
+    </script>
+</body>
+</html>

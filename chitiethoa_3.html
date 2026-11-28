@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Chi tiết hoa - FlowerGift</title>
+    <link rel="stylesheet" href="style_3.css">
+    <script src="flowergift_shared.js" defer></script>
+    <script src="flowergift_detail.js" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-flex">
+            <a href="trangchu_3.html" class="logo">FLOWERGIFT</a>
+            <nav aria-label="Điều hướng chính">
+                <a href="trangchu_3.html">Trang chủ</a>
+                <a href="danhsachtimkiem_3.html" class="active">Sản phẩm</a>
+                <a href="giohangvathanhtoan_3.html">Giỏ hàng</a>
+                <a href="donhang_3.html">Đơn hàng</a>
+                <a href="dangnhap_3.html">Đăng nhập</a>
+                <a href="dangky_3.html">Đăng ký</a>
+            </nav>
+        </div>
+    </header>
+    <main class="container" style="margin-top:35px; margin-bottom:60px">
+        <p>
+            <a href="danhsachtimkiem_3.html" style="text-decoration: none; color: #278253; font-weight: bold;">← Quay lại danh sách hoa</a>
+        </p>
+        <div id="detail"></div>
+    </main>
+    <!-- SCRIPT ĐỒNG BỘ DỮ LIỆU TỪ ADMIN VÀO CHI TIẾT HOA -->
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            // Lấy ID sản phẩm từ URL (vd: chitiethoa_3.html?id=1)
+            const urlParams = new URLSearchParams(window.location.search);
+            const productId = urlParams.get('id');
+            
+            // Đọc kho dữ liệu chung với admin
+            const products = JSON.parse(localStorage.getItem('flowergift_admin_products_v2')) || [];
+            const product = products.find(p => String(p.id) === String(productId));
+            const detailContainer = document.getElementById('detail');
+            if (product) {
+                // Đổ dữ liệu chi tiết vào #detail, bao gồm cả Mô tả và Chăm sóc từ Admin
+                detailContainer.innerHTML = `
+                    <div style="display: flex; flex-wrap: wrap; gap: 40px; margin-top: 20px;">
+                        <div class="detail-image" style="flex: 1; min-width: 300px;">
+                            <img src="${product.image || product.img || 'placeholder.jpg'}" alt="${product.name}" style="border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+                        </div>
+                        <div class="detail-copy" style="flex: 1.5; min-width: 300px;">
+                            <h1 style="color: #205b3d; margin-bottom: 10px;">${product.name}</h1>
+                            <p class="price" style="color: #cf514a; font-weight: bold; margin-bottom: 15px;">${Number(product.price).toLocaleString('vi-VN')}đ</p>
+                            <p style="margin-bottom: 15px;"><strong>Tình trạng:</strong> <span style="color: ${product.stock > 0 ? '#278253' : '#cf514a'}">${product.stock > 0 ? 'Còn hàng' : 'Hết hàng'}</span></p>
+                            
+                            <div class="quantity-tools">
+                                <input type="number" value="1" min="1" id="qty">
+                                <button class="btn btn-green" style="background: #278253; color: #fff; border: none; cursor: pointer; border-radius: 4px;">Thêm vào giỏ hàng</button>
+                            </div>
+                            <div style="margin-top: 30px; background: #f9f9f9; padding: 20px; border-radius: 8px; border-left: 4px solid #278253;">
+                                <h3 style="color: #205b3d; margin-top: 0; margin-bottom: 10px;">Mô tả sản phẩm</h3>
+                                <p style="line-height: 1.6; white-space: pre-wrap; margin: 0;">${product.description ? product.description : 'Đang cập nhật mô tả...'}</p>
+                            </div>
+                            <div style="margin-top: 20px; background: #f9f9f9; padding: 20px; border-radius: 8px; border-left: 4px solid #2f9e65;">
+                                <h3 style="color: #205b3d; margin-top: 0; margin-bottom: 10px;">Hướng dẫn chăm sóc</h3>
+                                <p style="line-height: 1.6; white-space: pre-wrap; margin: 0;">${product.care ? product.care : 'Đang cập nhật hướng dẫn chăm sóc...'}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (productId) {
+                detailContainer.innerHTML = '<p style="text-align:center; padding: 50px; font-size: 18px; color: #777;">Không tìm thấy sản phẩm. Vui lòng quay lại trang danh sách.</p>';
+            }
+        });
+        // Lắng nghe thay đổi kho dữ liệu từ Admin. Nếu mở song song 2 tab, lưu bên admin thì bên này auto-reload
+        window.addEventListener("storage", (e) => {
+            if (e.key === "flowergift_admin_products_v2") {
+                location.reload();
+            }
+        });
+    </script>
+</body>
+</html>

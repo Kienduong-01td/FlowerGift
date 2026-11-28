@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Đăng Ký - Tiệm Hoa Yêu Thương</title>
+    <link rel="stylesheet" href="style_3.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-flex">
+            <a href="trangchu_3.html" class="logo">Tiệm Hoa Yêu Thương</a>
+            <nav>
+                <a href="trangchu_3.html" class="active">Trang chủ</a>
+                <a href="danhsachtimkiem_3.html">Sản phẩm</a>
+                <a href="giohangvathanhtoan_3.html">Giỏ hàng</a>
+                <a href="donhang_3.html">Đơn hàng</a>
+                <a href="dangnhap_3.html">Đăng nhập</a>
+                <a href="dangky_3.html">Đăng ký</a>
+            </nav>
+        </div>
+    </header>
+    <main class="container">
+        <div class="form-box">
+            <h2>ĐĂNG KÝ TÀI KHOẢN</h2>
+            <form id="regForm" onsubmit="dangKy(event)">
+                <label>Họ và Tên (*)</label>
+                <input type="text" id="reg-name" required placeholder="Nhập họ và tên">
+                
+                <label>Số điện thoại (*)</label>
+                <input type="tel" id="reg-phone" required placeholder="Nhập số điện thoại">
+                
+                <label>Gmail (*)</label>
+                <input type="email" id="reg-email" required placeholder="Nhập địa chỉ Gmail">
+                
+                <label>Mật khẩu (*)</label>
+                <input type="password" id="reg-pass" required placeholder="Tạo mật khẩu">
+                
+                <label>Xác nhận lại mật khẩu (*)</label>
+                <input type="password" id="reg-confirm" required placeholder="Nhập lại mật khẩu">
+                
+                <label>Ngày sinh (Nhận quà SN) (*)</label>
+                <input type="date" id="reg-dob" required>
+                
+                <button type="submit">ĐĂNG KÝ NGAY</button>
+            </form>
+        </div>
+    </main>
+    <script>
+        function dangKy(event) {
+            event.preventDefault();
+            let email = document.getElementById('reg-email').value.trim();
+            let pass = document.getElementById('reg-pass').value.trim();
+            let confirmPass = document.getElementById('reg-confirm').value.trim();
+            let name = document.getElementById('reg-name').value.trim();
+            let phone = document.getElementById('reg-phone').value.trim();
+            let dob = document.getElementById('reg-dob').value;
+            if(pass !== confirmPass) {
+                alert("Mật khẩu xác nhận không khớp. Vui lòng kiểm tra lại!");
+                return;
+            }
+            let users = JSON.parse(localStorage.getItem('users')) || [];
+            if(users.some(u => u.email === email)) {
+                alert('Gmail này đã được đăng ký!');
+                return;
+            }
+            users.push({ name: name, phone: phone, email: email, pass: pass, dob: dob });
+            localStorage.setItem('users', JSON.stringify(users));
+            alert('Đăng ký thành công! Đang chuyển hướng sang Đăng nhập...');
+            window.location.href = 'dangnhap_3.html';
+        }
+    </script>
+</body>
+</html>

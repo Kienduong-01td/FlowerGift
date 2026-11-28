@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yêu cầu thiết kế - FlowerGift Admin</title>
+    <link rel="stylesheet" href="style_3.css">
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="container header-flex">
+            <a href="admin_tongquan_3.html" class="admin-logo">FLOWERGIFT ADMIN</a>
+            <nav class="admin-nav">
+                <a href="admin_tongquan_3.html">Tổng quan</a>
+                <a href="admin_chitiethoa_3.html">GT Hoa</a>
+                <a href="admin_sanpham_3.html">Sản phẩm</a>
+                <a href="admin_donhang_3.html">Đơn hàng</a>
+                <a href="admin_yeucau_3.html" class="active">Yêu cầu thiết kế</a>
+                <a href="trangchu_3.html">Về trang khách</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="page-heading">
+            <span class="eyebrow">QUẢN TRỊ CỬA HÀNG</span>
+            <h2>Duyệt yêu cầu thiết kế</h2>
+            <p id="requestCount">Tổng số yêu cầu: 0</p>
+        </div>
+
+        <section class="stats-grid">
+            <div class="stat-card"><p>Tổng yêu cầu</p><h2 id="statTotal">0</h2></div>
+            <div class="stat-card"><p>Chờ duyệt</p><h2 id="statPending">0</h2></div>
+            <div class="stat-card"><p>Đã duyệt</p><h2 id="statApproved">0</h2></div>
+            <div class="stat-card"><p>Từ chối</p><h2 id="statRejected">0</h2></div>
+        </section>
+
+        <div class="content-grid">
+            <section class="card">
+                <h2>Thêm yêu cầu thiết kế (Thủ công)</h2>
+                <form id="requestForm">
+                    <div class="form-group"><label>Khách hàng</label><input id="customerName" type="text" placeholder="Họ tên khách hàng" required></div>
+                    <div class="form-group"><label>Số điện thoại</label><input id="customerPhone" type="tel" placeholder="Số liên hệ" required></div>
+                    <div class="form-group"><label>Nội dung thiết kế</label><textarea id="requestDescription" placeholder="Mô tả bó hoa mong muốn..." required></textarea></div>
+                    <button type="submit" class="btn btn-green btn-full">Thêm yêu cầu</button>
+                </form>
+            </section>
+
+            <section>
+                <div class="toolbar">
+                    <input type="search" id="searchRequest" placeholder="Tìm khách hàng hoặc nội dung...">
+                    <select id="filterStatus">
+                        <option value="">Tất cả trạng thái</option>
+                        <option value="Chờ duyệt">Chờ duyệt</option>
+                        <option value="Đã duyệt">Đã duyệt</option>
+                        <option value="Từ chối">Từ chối</option>
+                    </select>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>KHÁCH HÀNG</th>
+                                <th>LIÊN HỆ</th>
+                                <th>NỘI DUNG</th>
+                                <th>TRẠNG THÁI</th>
+                                <th style="min-width: 250px;">PHẢN HỒI & THAO TÁC</th>
+                            </tr>
+                        </thead>
+                        <tbody id="requestTable"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <div class="modal" id="requestModal">
+        <div class="modal-content">
+            <h2>Chi tiết yêu cầu thiết kế</h2>
+            <div id="requestDetails"></div>
+            <div class="modal-actions"><button class="btn btn-gray" onclick="closeModal()">Đóng</button></div>
+        </div>
+    </div>
+
+    <footer>© 2026 FlowerGift Admin</footer>
+
+    <script>
+        "use strict";
+        const REQUEST_KEY = "flowergift_admin_requests_v1";
+
+        function getRequests() { try { return JSON.parse(localStorage.getItem(REQUEST_KEY)) || []; } catch { return []; } }
+        function saveRequests(requests) { localStorage.setItem(REQUEST_KEY, JSON.stringify(requests)); }
+
+        function updateStats() {
+            const requests = getRequests();
+            document.getElementById("requestCount").textContent = "Tổng số yêu cầu: " + requests.length;
+            document.getElementById("statTotal").textContent = requests.length;
+            document.getElementById("statPending").textContent = requests.filter(r => r.status === "Chờ duyệt").length;
+            document.getElementById("statApproved").textContent = requests.filter(r => r.status === "Đã duyệt").length;
+            document.getElementById("statRejected").textContent = requests.filter(r => r.status === "Từ chối").length;
+        }
+
+        document.getElementById("requestForm").addEventListener("submit", function(event) {
+            event.preventDefault();
+            const customer = document.getElementById("customerName").value.trim();
+            const phone = document.getElementById("customerPhone").value.trim();
+            const description = document.getElementById("requestDescription").value.trim();
+
+            const requests = getRequests();
+            requests.unshift({ id: Date.now(), customer: customer, phone: phone, description: description, status: "Chờ duyệt", date: new Date().toLocaleString("vi-VN") });
+            saveRequests(requests);
+            document.getElementById("requestForm").reset();
+            renderRequests();
+            alert("Đã thêm yêu cầu thiết kế thủ công!");
+        });
+
+        function createCell(row, value, className = "") {
+            const cell = row.insertCell();
+            cell.textContent = String(value ?? "");
+            cell.className = className;
+            return cell;
+        }
+
+        function renderRequests() {
+            const requests = getRequests();
+            const keyword = document.getElementById("searchRequest").value.toLowerCase().trim();
+            const status = document.getElementById("filterStatus").value;
+            const tbody = document.getElementById("requestTable");
+
+            // Đảo ngược mảng để cái mới nhất lên đầu (optional, vì data thường lưu nối đuôi)
+            const sortedRequests = [...requests].sort((a,b) => b.id - a.id);
+
+            const filtered = sortedRequests.filter(request => {
+                const searchText = [request.customer, request.phone, request.description].join(" ").toLowerCase();
+                return searchText.includes(keyword) && (!status || request.status === status);
+            });
+
+            tbody.innerHTML = "";
+            if (filtered.length === 0) return;
+
+            filtered.forEach(request => {
+                const row = tbody.insertRow();
+                createCell(row, request.customer, "customer-name");
+                createCell(row, request.phone);
+                createCell(row, request.description, "description-cell");
+
+                const statusCell = row.insertCell();
+                const badge = document.createElement("span");
+                badge.textContent = request.status;
+                badge.className = request.status === "Đã duyệt" ? "status status-approved" : (request.status === "Từ chối" ? "status status-rejected" : "status status-pending");
+                statusCell.appendChild(badge);
+
+                const actionCell = row.insertCell();
+                const actions = document.createElement("div");
+                actions.className = "actions";
+                
+                // NẾU ĐANG CHỜ DUYỆT, HIỆN Ô TRẢ LỜI GHI CHÚ
+                if (request.status === "Chờ duyệt") {
+                    const replyWrap = document.createElement("div");
+                    replyWrap.style.width = "100%";
+                    
+                    const replyInput = document.createElement("textarea");
+                    replyInput.placeholder = "Nhập ghi chú phản hồi cho khách...";
+                    replyInput.style.width = "100%";
+                    replyInput.style.padding = "8px";
+                    replyInput.style.marginBottom = "8px";
+                    replyInput.style.minHeight = "60px";
+                    
+                    const btnWrap = document.createElement("div");
+                    const approveButton = document.createElement("button");
+                    approveButton.className = "btn btn-green";
+                    approveButton.textContent = "Duyệt & Giao";
+                    approveButton.onclick = function() { updateStatus(request.id, "Đã duyệt", replyInput.value); };
+                    
+                    const rejectButton = document.createElement("button");
+                    rejectButton.className = "btn btn-gray";
+                    rejectButton.textContent = "Từ chối";
+                    rejectButton.onclick = function() { updateStatus(request.id, "Từ chối", replyInput.value); };
+                    
+                    const delButton = document.createElement("button");
+                    delButton.className = "btn btn-red";
+                    delButton.textContent = "Xóa";
+                    delButton.onclick = function() { deleteRequest(request.id); };
+
+                    btnWrap.style.display = "flex";
+                    btnWrap.style.gap = "5px";
+                    btnWrap.append(approveButton, rejectButton, delButton);
+                    
+                    replyWrap.append(replyInput, btnWrap);
+                    actions.appendChild(replyWrap);
+                } else {
+                    // ĐÃ DUYỆT / TỪ CHỐI THÌ HIỆN GHI CHÚ ĐÃ TRẢ LỜI
+                    if(request.adminReply) {
+                        const replyText = document.createElement("div");
+                        replyText.innerHTML = `<strong>Phản hồi:</strong> <span style="color:#16a085;">${request.adminReply}</span>`;
+                        replyText.style.fontSize = "13px";
+                        replyText.style.marginBottom = "10px";
+                        actions.appendChild(replyText);
+                    }
+                    const viewButton = document.createElement("button");
+                    viewButton.className = "btn btn-blue";
+                    viewButton.textContent = "Chi tiết";
+                    viewButton.onclick = function() { showDetails(request.id); };
+                    
+                    const delButton = document.createElement("button");
+                    delButton.className = "btn btn-red";
+                    delButton.textContent = "Xóa";
+                    delButton.onclick = function() { deleteRequest(request.id); };
+                    
+                    const btnWrap = document.createElement("div");
+                    btnWrap.style.display = "flex";
+                    btnWrap.style.gap = "5px";
+                    btnWrap.append(viewButton, delButton);
+                    actions.appendChild(btnWrap);
+                }
+
+                actionCell.appendChild(actions);
+            });
+            updateStats();
+        }
+
+        function updateStatus(id, newStatus, reply) {
+            const requests = getRequests();
+            const request = requests.find(r => String(r.id) === String(id));
+            if (request) { 
+                request.status = newStatus; 
+                request.adminReply = (reply || "").trim();
+                saveRequests(requests); 
+                renderRequests(); 
+                alert("Đã gửi phản hồi và cập nhật trạng thái!");
+            }
+        }
+
+        function deleteRequest(id) {
+            let requests = getRequests();
+            if (confirm("Bạn có chắc muốn xóa yêu cầu này?")) {
+                requests = requests.filter(r => String(r.id) !== String(id));
+                saveRequests(requests);
+                renderRequests();
+            }
+        }
+
+        function showDetails(id) {
+            const request = getRequests().find(r => String(r.id) === String(id));
+            if (!request) return;
+
+            const container = document.getElementById("requestDetails");
+            container.innerHTML = "";
+
+            function addDetail(label, value) {
+                const row = document.createElement("div");
+                row.innerHTML = `<div style="padding:12px 0; border-bottom:1px solid #eee;"><strong>${label}:</strong> ${value || "Chưa có thông tin"}</div>`;
+                container.appendChild(row);
+            }
+
+            addDetail("Mã yêu cầu", request.id);
+            addDetail("Khách hàng", request.customer);
+            addDetail("Số điện thoại", request.phone);
+            addDetail("Nội dung", request.description);
+            addDetail("Ngày gửi", request.date);
+            addDetail("Trạng thái", request.status);
+            if(request.adminReply) addDetail("Ghi chú của Shop", `<span style="color:#16a085;">${request.adminReply}</span>`);
+
+            document.getElementById("requestModal").classList.add("show");
+        }
+
+        function closeModal() { document.getElementById("requestModal").classList.remove("show"); }
+        
+        document.getElementById("requestModal").addEventListener("click", function(e) { if (e.target === this) closeModal(); });
+        document.addEventListener("keydown", function(e) { if (e.key === "Escape") closeModal(); });
+        document.getElementById("searchRequest").addEventListener("input", renderRequests);
+        document.getElementById("filterStatus").addEventListener("change", renderRequests);
+        
+        renderRequests();
+
+        // TỰ ĐỘNG ĐỒNG BỘ: Cập nhật bảng ngay khi có yêu cầu thiết kế mới từ trang khách
+        window.addEventListener('storage', function(event) {
+            if (event.key === REQUEST_KEY) {
+                renderRequests();
+            }
+        });
+    </script>
+</body>
+</html>

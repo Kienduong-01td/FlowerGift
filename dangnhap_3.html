@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Đăng Nhập - FlowerGift</title>
+    <link rel="stylesheet" href="style_3.css">
+    <script src="flowergift_shared.js"></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-flex">
+            <a href="trangchu_3.html" class="logo">FLOWERGIFT</a>
+            <nav aria-label="Điều hướng chính">
+                <a href="trangchu_3.html" class="active">Trang chủ</a>
+                <a href="danhsachtimkiem_3.html">Sản phẩm</a>
+                <a href="giohangvathanhtoan_3.html">Giỏ hàng</a>
+                <a href="donhang_3.html">Đơn hàng</a>
+                <a href="dangnhap_3.html">Đăng nhập</a>
+                <a href="dangky_3.html">Đăng ký</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container margin-top" style="display:flex; justify-content:center; min-height: 60vh; align-items:center;">
+        <div class="checkout-form" style="width: 100%; max-width: 450px;">
+            <h3>ĐĂNG NHẬP TÀI KHOẢN</h3>
+            
+            <label>Email hoặc Tên đăng nhập:</label>
+            <input type="text" id="email" placeholder="Nhập email của bạn...">
+            
+            <label>Mật khẩu:</label>
+            <input type="password" id="pass" placeholder="Nhập mật khẩu...">
+            
+            <button class="btn" style="width: 100%; font-size: 16px; padding: 14px;" onclick="dangNhap()">ĐĂNG NHẬP</button>
+            
+            <div style="margin-top: 20px; text-align: center; font-size: 14px;">
+                Chưa có tài khoản? <a href="dangky_3.html" style="color: #27ae60; font-weight: bold; text-decoration: none;">Đăng ký ngay</a>
+                <br><br>
+                <a href="#" onclick="vaoAdmin()" style="color:#95a5a6; font-size:12px; text-decoration:none;">Truy cập trang Quản trị (Dành cho Admin)</a>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function dangNhap() {
+            // SỬA: Bắt buộc phải có đăng ký tài khoản trước
+            let users = JSON.parse(localStorage.getItem('users')) || [];
+            if (users.length === 0) {
+                alert('Hệ thống chưa có tài khoản nào. Vui lòng đăng ký trước!');
+                window.location.href = 'dangky_3.html';
+                return;
+            }
+
+            let email = document.getElementById('email').value.trim();
+            let pass = document.getElementById('pass').value.trim();
+            if (!email || !pass) { alert('Vui lòng nhập đủ thông tin!'); return; }
+
+            let user = users.find(u => u.email === email && u.pass === pass);
+            
+            if (user) {
+                localStorage.setItem('loggedInUser', JSON.stringify(user));
+                alert('Đăng nhập thành công!');
+                window.location.href = 'trangchu_3.html';
+            } else { alert('Sai email hoặc mật khẩu!'); }
+        }
+
+        function vaoAdmin() {
+            let pwd = prompt("Vui lòng nhập mã bảo mật để truy cập Admin:");
+            if (pwd === "123") {
+                localStorage.setItem('loggedInUser', JSON.stringify({ email: 'admin', username: 'admin', role: 'admin' }));
+                window.location.href = 'admin_sanpham_3.html';
+            } else if (pwd !== null) {
+                alert("Mã bảo mật không chính xác!");
+            }
+        }
+    </script>
+</body>
+</html>

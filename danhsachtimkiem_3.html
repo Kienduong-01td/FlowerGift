@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Danh sách tìm kiếm - FlowerGift</title>
+    <link rel="stylesheet" href="style_3.css">
+    <script src="flowergift_shared.js" defer></script>
+    <script src="flowergift_catalog.js" defer></script>
+</head>
+
+<body>
+    <header class="site-header">
+        <div class="container header-flex">
+            <a href="trangchu_3.html" class="logo">FLOWERGIFT</a>
+
+            <nav aria-label="Điều hướng chính">
+                <a href="trangchu_3.html">Trang chủ</a>
+                <a href="danhsachtimkiem_3.html" class="active">Sản phẩm</a>
+                <a href="giohangvathanhtoan_3.html">Giỏ hàng</a>
+                <a href="donhang_3.html">Đơn hàng</a>
+                <a href="dangnhap_3.html">Đăng nhập</a>
+                <a href="dangky_3.html">Đăng ký</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="catalog-heading">
+            <div>
+                <span class="eyebrow">Bộ sưu tập FlowerGift</span>
+                <h1 class="page-title">Danh sách tìm kiếm</h1>
+                <p id="result-count"></p>
+            </div>
+        </div>
+
+        <div class="catalog-tools">
+            <input
+                id="tukhoa"
+                type="search"
+                placeholder="Nhập tên hoa (VD: Hồng, Hướng dương...)"
+                aria-label="Tìm kiếm hoa"
+            >
+            <select
+                id="category"
+                aria-label="Lọc danh mục">
+                <option value="">Tất cả danh mục</option>
+                <option value="Bó hoa">Bó hoa</option>
+                <option value="Hoa lẻ">Hoa lẻ</option>
+            </select>
+        </div>
+        
+        <div class="product-grid" id="product-list">
+        </div>
+    </main>
+</body>
+</html>
